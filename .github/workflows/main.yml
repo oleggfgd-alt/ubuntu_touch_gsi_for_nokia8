@@ -49,9 +49,6 @@ jobs:
           CONFIG_DEVTMPFS_MOUNT=y
           CONFIG_TMPFS_POSIX_ACL=y
           CONFIG_TMPFS_XATTR=y
-          CONFIG_VT=y
-          CONFIG_VT_CONSOLE=y
-          CONFIG_FRAMEBUFFER_CONSOLE=y
           CONFIG_OVERLAY_FS=y
           CONFIG_FHANDLE=y
           CONFIG_CGROUPS=y
@@ -61,6 +58,13 @@ jobs:
           CONFIG_CGROUP_CPUACCT=y
           CONFIG_MEMCG=y
           EOF
+
+      - name: Fix sdcardfs version macro if needed
+        run: |
+          if [ -f "fs/sdcardfs/main.c" ]; then
+            sed -n '465,475p' fs/sdcardfs/main.c || true
+            sed -i 's/SDCARDFS_VERSION/"2.0"/g' fs/sdcardfs/main.c
+          fi
 
       - name: Build Image.gz-dtb
         run: |
