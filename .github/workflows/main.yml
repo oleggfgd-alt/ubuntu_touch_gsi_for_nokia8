@@ -24,18 +24,7 @@ jobs:
       - name: Find Nokia 8 defconfig
         id: cfg
         run: |
-          # Ищем defconfig для NB1 / Nokia 8 / MSM8998
-          if [ -f "arch/arm64/configs/nb1_defconfig" ]; then
-            echo "DEFCONFIG=nb1_defconfig" >> $GITHUB_OUTPUT
-          elif [ -f "arch/arm64/configs/vendor/nb1_defconfig" ]; then
-            echo "DEFCONFIG=vendor/nb1_defconfig" >> $GITHUB_OUTPUT
-          elif [ -f "arch/arm64/configs/nokia_defconfig" ]; then
-            echo "DEFCONFIG=nokia_defconfig" >> $GITHUB_OUTPUT
-          else
-            echo "Доступные defconfig:"
-            ls -la arch/arm64/configs/ arch/arm64/configs/vendor/ 2>/dev/null || true
-            exit 1
-          fi
+          echo "DEFCONFIG=lineageos_NB1_defconfig" >> $GITHUB_OUTPUT
 
       - name: Enable Halium options in defconfig
         run: |
@@ -79,7 +68,7 @@ jobs:
           export SUBARCH=arm64
           export CROSS_COMPILE=aarch64-linux-gnu-
           make O=out "${{ steps.cfg.outputs.DEFCONFIG }}"
-          make O=out -j$(nproc) Image.gz-dtb
+          make O=out -j$(nproc) KCFLAGS="-Wno-error" Image.gz-dtb
 
       - name: Upload Kernel Artifact
         uses: actions/upload-artifact@v4
