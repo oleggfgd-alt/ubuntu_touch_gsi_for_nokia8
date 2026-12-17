@@ -54,13 +54,6 @@ jobs:
           CONFIG_MEMCG=y
           EOF
 
-      - name: Check Halium kernel config
-        run: |
-          curl -fsSL https://raw.githubusercontent.com/Halium/halium-scripts/master/check-kernel-config -o check-kernel-config
-          chmod +x check-kernel-config
-          # Запускаем проверку без остановки сборки, чтобы увидеть полный отчёт в логах
-          ./check-kernel-config "arch/arm64/configs/${{ steps.cfg.outputs.DEFCONFIG }}" || true
-
       - name: Build Image.gz-dtb
         run: |
           mkdir -p out
