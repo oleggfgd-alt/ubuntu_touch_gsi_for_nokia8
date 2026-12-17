@@ -1,7 +1,7 @@
 name: Build Nokia 8 Halium Kernel
 
 on:
-  workflow_dispatch: # Запуск вручную кнопкой во вкладке Actions
+  workflow_dispatch:
 
 jobs:
   build:
@@ -19,6 +19,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             bc bison build-essential ccache curl flex \
             gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
+            gcc-arm-linux-gnueabihf \
             git libssl-dev lz4 python3 unzip zip
 
       - name: Find Nokia 8 defconfig
@@ -30,7 +31,6 @@ jobs:
         run: |
           DEFCONFIG="arch/arm64/configs/${{ steps.cfg.outputs.DEFCONFIG }}"
           echo "Using defconfig: $DEFCONFIG"
-          # Базовые опции, необходимые для работы контейнера LXC и Ubuntu Touch (Halium)
           cat << 'EOF' >> "$DEFCONFIG"
           CONFIG_NAMESPACES=y
           CONFIG_PID_NS=y
@@ -60,6 +60,7 @@ jobs:
           export ARCH=arm64
           export SUBARCH=arm64
           export CROSS_COMPILE=aarch64-linux-gnu-
+          export CROSS_COMPILE_ARM32=arm-linux-gnueabihf-
           make O=out "${{ steps.cfg.outputs.DEFCONFIG }}"
           make O=out -j$(nproc) KCFLAGS="-Wno-error" Image.gz-dtb
 
