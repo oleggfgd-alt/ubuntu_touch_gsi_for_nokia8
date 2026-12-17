@@ -22,6 +22,14 @@ jobs:
             gcc-arm-linux-gnueabihf \
             git libssl-dev lz4 python3 unzip zip
 
+      - name: Setup ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-nokia8-${{ github.ref_name }}
+          restore-keys: |
+            ccache-nokia8-
+
       - name: Find Nokia 8 defconfig
         id: cfg
         run: |
@@ -59,10 +67,11 @@ jobs:
           mkdir -p out
           export ARCH=arm64
           export SUBARCH=arm64
+          export CC="ccache aarch64-linux-gnu-gcc"
           export CROSS_COMPILE=aarch64-linux-gnu-
           export CROSS_COMPILE_ARM32=arm-linux-gnueabihf-
           make O=out "${{ steps.cfg.outputs.DEFCONFIG }}"
-          make O=out -j$(nproc) KCFLAGS="-Wno-error" Image.gz-dtb
+          make O=out -j$(nproc) KCFLAGS="-Wno-error" EXTRA_CFLAGS="-Wno-error" Image.gz-dtb
 
       - name: Upload Kernel Artifact
         uses: actions/upload-artifact@v4
